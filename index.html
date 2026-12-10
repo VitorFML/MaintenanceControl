@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>e-Motors | Manutenções Preventivas</title>
+
+    <link
+        rel="stylesheet"
+        href="styles.css"
+    >
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-content">
+            <span class="logo">e-Motors</span>
+            <span class="divider"></span>
+            <span class="module-name">Manutenção</span>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="page-title">
+            <span class="section-label">MANUTENÇÃO</span>
+            <h1>Controle de Manutenções Preventivas</h1>
+        </section>
+
+        <section class="panel">
+            <div class="toolbar">
+                <div class="search-box">
+                    <input
+                        id="searchInput"
+                        type="search"
+                        placeholder="Pesquisar serial, modelo ou equipamento"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="searchButton"
+                        class="button button-secondary"
+                        type="button"
+                    >
+                        Pesquisar
+                    </button>
+                </div>
+
+                <button
+                    id="newMpButton"
+                    class="button button-primary"
+                    type="button"
+                >
+                    + Nova MP
+                </button>
+            </div>
+
+            <!-- CARTÃO PRINCIPAL -->
+
+            <div
+                id="maintenanceCardSection"
+                class="card-section hidden"
+            >
+                <div class="card-header">
+                    <div>
+                        <span class="section-label">
+                            CARTÃO DE MANUTENÇÃO
+                        </span>
+
+                        <h2 id="cardTitle">
+                            Manutenção preventiva
+                        </h2>
+                    </div>
+
+                    <div class="card-actions">
+                        <button
+                            id="completeMpButton"
+                            class="button button-success"
+                            type="button"
+                        >
+                            Concluir MP
+                        </button>
+
+                        <button
+                            id="editMpButton"
+                            class="button button-secondary"
+                            type="button"
+                        >
+                            Editar
+                        </button>
+
+                        <button
+                            id="deleteMpButton"
+                            class="button button-danger"
+                            type="button"
+                        >
+                            Remover
+                        </button>
+
+                        <button
+                            id="closeCardButton"
+                            class="close-card-button"
+                            type="button"
+                            title="Fechar cartão"
+                            aria-label="Fechar cartão"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    id="maintenanceCard"
+                    class="maintenance-card maintenance-card-programada"
+                >
+                    <div class="maintenance-row">
+                        <span>LINHA:</span>
+                        <strong id="cardLine">-</strong>
+                    </div>
+
+                    <div class="maintenance-row">
+                        <span>EQUIPAMENTO:</span>
+                        <strong id="cardEquipment">-</strong>
+                    </div>
+
+                    <div class="maintenance-row">
+                        <span>TÉCNICO:</span>
+                        <strong id="cardTechnician">-</strong>
+                    </div>
+
+                    <div class="maintenance-row">
+                        <span>SERIAL/MODELO:</span>
+                        <strong id="cardSerialModel">-</strong>
+                    </div>
+
+                    <div class="maintenance-grid">
+                        <span>ÚLTIMA MP:</span>
+                        <strong id="cardLastMp">-</strong>
+
+                        <span>TIPO MP:</span>
+                        <strong id="cardLastType">-</strong>
+
+                        <span>PRÓX. MP:</span>
+                        <strong id="cardNextMp">-</strong>
+
+                        <span>TIPO MP:</span>
+                        <strong id="cardNextType">-</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LISTA DE MPs -->
+
+            <div class="list-header">
+                <div>
+                    <h2>MPs existentes</h2>
+
+                    <p id="resultText">
+                        Carregando registros...
+                    </p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cartão</th>
+                            <th>Equipamento</th>
+                            <th>Técnico</th>
+                            <th>Próxima MP</th>
+                            <th>Status</th>
+                            <th class="actions-title">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="maintenanceTableBody"></tbody>
+                </table>
+
+                <div
+                    id="emptyState"
+                    class="empty-state hidden"
+                >
+                    <strong>Nenhuma MP encontrada</strong>
+
+                    <span>
+                        Faça uma nova pesquisa ou cadastre uma MP.
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>e-Motors</span>
+        <span class="footer-dot">•</span>
+        <span>Manaus</span>
+    </footer>
+
+    <!-- MODAL CADASTRO E EDIÇÃO -->
+
+    <div
+        id="mpModal"
+        class="modal hidden"
+    >
+        <div
+            class="modal-background"
+            data-close-modal="mp"
+        ></div>
+
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <div>
+                    <span class="section-label">
+                        MANUTENÇÃO PREVENTIVA
+                    </span>
+
+                    <h2 id="mpModalTitle">
+                        Nova MP
+                    </h2>
+                </div>
+
+                <button
+                    class="close-button"
+                    type="button"
+                    data-close-modal="mp"
+                >
+                    ×
+                </button>
+            </div>
+
+            <form id="mpForm">
+                <input
+                    id="mpId"
+                    type="hidden"
+                >
+
+                <div class="form-grid">
+                    <label>
+                        <span>Linha *</span>
+
+                        <input
+                            id="lineInput"
+                            type="text"
+                            maxlength="100"
+                            placeholder="Ex: E-MOTORS"
+                            required
+                        >
+                    </label>
+
+                    <label class="column-two">
+                        <span>Equipamento *</span>
+
+                        <input
+                            id="equipmentInput"
+                            type="text"
+                            maxlength="150"
+                            placeholder="Ex: PARAFUSADEIRA PISTOLA"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        <span>Técnico</span>
+
+                        <input
+                            id="technicianInput"
+                            type="text"
+                            maxlength="150"
+                            placeholder="Nome do técnico"
+                        >
+                    </label>
+
+                    <label>
+                        <span>Número de serial *</span>
+
+                        <input
+                            id="serialInput"
+                            type="text"
+                            maxlength="120"
+                            placeholder="Ex: SP25C13580"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        <span>Modelo *</span>
+
+                        <input
+                            id="modelInput"
+                            type="text"
+                            maxlength="120"
+                            placeholder="Ex: Q2XP"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        <span>Tipo de MP *</span>
+
+                        <select
+                            id="typeInput"
+                            required
+                        >
+                            <option value="D">Diária</option>
+                            <option value="S">Semanal</option>
+                            <option value="Q">Quinzenal</option>
+                            <option value="M" selected>Mensal</option>
+                            <option value="TM">Trimestral</option>
+                            <option value="A">Anual</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Data da última MP</span>
+
+                        <input
+                            id="lastDateInput"
+                            type="date"
+                        >
+                    </label>
+
+                    <label>
+                        <span>Data da próxima MP *</span>
+
+                        <input
+                            id="nextDateInput"
+                            type="date"
+                            required
+                        >
+                    </label>
+
+                    <label class="full-column">
+                        <span>Observações</span>
+
+                        <textarea
+                            id="notesInput"
+                            rows="3"
+                            maxlength="1000"
+                            placeholder="Observações da manutenção"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        class="button button-light"
+                        type="button"
+                        data-close-modal="mp"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        class="button button-primary"
+                        type="submit"
+                    >
+                        Salvar MP
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONCLUIR MP -->
+
+    <div
+        id="completeModal"
+        class="modal hidden"
+    >
+        <div
+            class="modal-background"
+            data-close-modal="complete"
+        ></div>
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <span class="section-label">
+                        CONCLUSÃO
+                    </span>
+
+                    <h2>Concluir MP</h2>
+                </div>
+
+                <button
+                    class="close-button"
+                    type="button"
+                    data-close-modal="complete"
+                >
+                    ×
+                </button>
+            </div>
+
+            <form id="completeForm">
+                <div class="form-single">
+                    <label>
+                        <span>Data da execução *</span>
+
+                        <input
+                            id="executionDateInput"
+                            type="date"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        <span>Técnico executor *</span>
+
+                        <input
+                            id="executorInput"
+                            type="text"
+                            maxlength="150"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        <span>Serviço realizado</span>
+
+                        <textarea
+                            id="serviceInput"
+                            rows="3"
+                            maxlength="1000"
+                        ></textarea>
+                    </label>
+
+                    <label>
+                        <span>Observações</span>
+
+                        <textarea
+                            id="completeNotesInput"
+                            rows="3"
+                            maxlength="1000"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        class="button button-light"
+                        type="button"
+                        data-close-modal="complete"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        class="button button-success"
+                        type="submit"
+                    >
+                        Confirmar conclusão
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL HISTÓRICO -->
+
+    <div
+        id="historyModal"
+        class="modal hidden"
+    >
+        <div
+            class="modal-background"
+            data-close-modal="history"
+        ></div>
+
+        <div class="modal-content modal-history">
+            <div class="modal-header">
+                <div>
+                    <span class="section-label">
+                        HISTÓRICO DE MANUTENÇÃO
+                    </span>
+
+                    <h2 id="historyModalTitle">
+                        Histórico
+                    </h2>
+                </div>
+
+                <button
+                    class="close-button"
+                    type="button"
+                    data-close-modal="history"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div
+                id="historyContent"
+                class="history-content"
+            ></div>
+        </div>
+    </div>
+
+    <!-- MODAL REMOVER -->
+
+    <div
+        id="deleteModal"
+        class="modal hidden"
+    >
+        <div
+            class="modal-background"
+            data-close-modal="delete"
+        ></div>
+
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <div>
+                    <span class="section-label">
+                        CONFIRMAÇÃO
+                    </span>
+
+                    <h2>Remover MP?</h2>
+                </div>
+            </div>
+
+            <p class="delete-message">
+        Digite a senha para confirmar a remoção da MP.
+        </p>
+
+        <label class="delete-password-field">
+            <span>Senha de exclusão</span>
+
+            <input
+                id="deletePasswordInput"
+                type="password"
+                autocomplete="off"
+                placeholder="Digite a senha"
+            >
+
+            <small
+                id="deletePasswordError"
+                class="delete-password-error hidden"
+            >
+                Senha incorreta.
+            </small>
+        </label>
+
+        <div class="modal-footer">
+                <button
+                    class="button button-light"
+                    type="button"
+                    data-close-modal="delete"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    id="confirmDeleteButton"
+                    class="button button-danger"
+                    type="button"
+                >
+                    Remover
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div
+        id="loading"
+        class="loading hidden"
+    >
+        <div class="spinner"></div>
+        <span>Processando...</span>
+    </div>
+
+    <div
+        id="toast"
+        class="toast hidden"
+    ></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
