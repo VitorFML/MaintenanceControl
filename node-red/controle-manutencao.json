@@ -1,0 +1,1255 @@
+[
+    {
+        "id": "1427d0bd243882f0",
+        "type": "tab",
+        "label": "EMOTORS CONTROLE DE MANUTENCAO",
+        "disabled": false,
+        "info": "API REST completa para gerenciamento de manutenções preventivas.",
+        "env": []
+    },
+    {
+        "id": "a919faa2bfbb461b",
+        "type": "comment",
+        "z": "1427d0bd243882f0",
+        "name": "ROTAS DA API",
+        "info": "GET    /api/manutencoes/saude\nGET    /api/manutencoes/resumo\nGET    /api/manutencoes/removidas?search=&page=1&limit=20\nGET    /api/manutencoes?search=&status=&page=1&limit=20\nGET    /api/manutencoes/:id\nPOST   /api/manutencoes\nPUT    /api/manutencoes/:id\nDELETE /api/manutencoes/:id\nPOST   /api/manutencoes/:id/reativar\nPOST   /api/manutencoes/:id/concluir\nGET    /api/manutencoes/:id/historico\nGET    /api/manutencoes/:id/auditoria\n\nTodos os nós PostgreSQL usam a configuração existente:\nd62a9f669102344f - emotors_controle_de_manutencao",
+        "x": 190,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "b71e10e2db0d8df6",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1120,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "16eeee7cc79d4ab1",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET Saúde",
+        "url": "/api/manutencoes/saude",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "65a666727fda5800"
+            ]
+        ]
+    },
+    {
+        "id": "65a666727fda5800",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "SQL Saúde",
+        "func": "msg.query = `\nSELECT\n    CURRENT_DATABASE() AS banco,\n    CURRENT_USER AS usuario,\n    NOW() AS data_hora_servidor,\n    'ONLINE'::TEXT AS status\n`;\nmsg.params = [];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 100,
+        "wires": [
+            [
+                "2f0f24e8ab6b56a0"
+            ]
+        ]
+    },
+    {
+        "id": "2f0f24e8ab6b56a0",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Saúde",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 590,
+        "y": 100,
+        "wires": [
+            [
+                "8946214ddcc6498b"
+            ]
+        ]
+    },
+    {
+        "id": "8946214ddcc6498b",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Saúde",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst row = Array.isArray(msg.payload) ? msg.payload[0] : msg.payload;\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    message: \"Backend e PostgreSQL conectados.\",\n    data: row || null\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 860,
+        "y": 100,
+        "wires": [
+            [
+                "b71e10e2db0d8df6"
+            ]
+        ]
+    },
+    {
+        "id": "fb492d2e4e4467c2",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET Resumo",
+        "url": "/api/manutencoes/resumo",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 160,
+        "wires": [
+            [
+                "be9c6aa1a0b07aa9"
+            ]
+        ]
+    },
+    {
+        "id": "be9c6aa1a0b07aa9",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "SQL Resumo",
+        "func": "msg.query = `SELECT * FROM vw_resumo_manutencoes`;\nmsg.params = [];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 160,
+        "wires": [
+            [
+                "ae35f76fa38d3d48"
+            ]
+        ]
+    },
+    {
+        "id": "ae35f76fa38d3d48",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Resumo",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 590,
+        "y": 160,
+        "wires": [
+            [
+                "ca58d2e95fa06390"
+            ]
+        ]
+    },
+    {
+        "id": "ca58d2e95fa06390",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Resumo",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst row = Array.isArray(msg.payload) ? msg.payload[0] : msg.payload;\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    data: row || {\n        total_ativas: 0,\n        atrasadas: 0,\n        vencem_hoje: 0,\n        proximos_7_dias: 0,\n        programadas: 0,\n        inativas: 0\n    }\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 810,
+        "y": 160,
+        "wires": [
+            [
+                "4387ac167c55f682"
+            ]
+        ]
+    },
+    {
+        "id": "d4d4f27cb5479560",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET MPs Removidas",
+        "url": "/api/manutencoes/removidas",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 220,
+        "wires": [
+            [
+                "fc8cd03e16d6971d"
+            ]
+        ]
+    },
+    {
+        "id": "fc8cd03e16d6971d",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Preparar MPs Removidas",
+        "func": "const q = msg.req.query || {};\nconst search = String(q.search || q.pesquisa || \"\").trim();\nconst page = Math.max(parseInt(q.page, 10) || 1, 1);\nconst limit = Math.min(Math.max(parseInt(q.limit, 10) || 20, 1), 100);\nconst offset = (page - 1) * limit;\n\nmsg._pagination = { page, limit };\nmsg.query = `\nWITH filtradas AS (\n    SELECT\n        id,\n        linha,\n        equipamento,\n        tecnico,\n        numero_serial,\n        modelo,\n        numero_serial || '/' || modelo AS serial_modelo,\n        tipo_mp,\n        data_ultima_mp,\n        data_proxima_mp,\n        observacoes,\n        ativo,\n        excluido_em,\n        criado_em,\n        atualizado_em\n    FROM manutencoes_preventivas\n    WHERE excluido_em IS NOT NULL\n      AND (\n          $1 = ''\n          OR numero_serial ILIKE '%' || $1 || '%'\n          OR modelo ILIKE '%' || $1 || '%'\n          OR equipamento ILIKE '%' || $1 || '%'\n          OR linha ILIKE '%' || $1 || '%'\n          OR COALESCE(tecnico, '') ILIKE '%' || $1 || '%'\n          OR (numero_serial || '/' || modelo) ILIKE '%' || $1 || '%'\n      )\n)\nSELECT\n    filtradas.*,\n    (COUNT(*) OVER())::INTEGER AS total_registros\nFROM filtradas\nORDER BY excluido_em DESC\nLIMIT $2 OFFSET $3\n`;\nmsg.params = [search, limit, offset];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 220,
+        "wires": [
+            [
+                "8cdaa2a95f3747fe"
+            ]
+        ]
+    },
+    {
+        "id": "8cdaa2a95f3747fe",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Removidas",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 650,
+        "y": 220,
+        "wires": [
+            [
+                "8e6ba30e06df32f9"
+            ]
+        ]
+    },
+    {
+        "id": "8e6ba30e06df32f9",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta MPs Removidas",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nconst total = rows.length ? Number(rows[0].total_registros || 0) : 0;\nconst items = rows.map(({ total_registros, ...item }) => item);\nconst page = msg._pagination?.page || 1;\nconst limit = msg._pagination?.limit || 20;\n\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    page,\n    limit,\n    total,\n    total_pages: total === 0 ? 0 : Math.ceil(total / limit),\n    items\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 930,
+        "y": 220,
+        "wires": [
+            [
+                "5860399c0631febb"
+            ]
+        ]
+    },
+    {
+        "id": "67443c2215a1e62a",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET Listar/Pesquisar MPs",
+        "url": "/api/manutencoes",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 300,
+        "wires": [
+            [
+                "b841534c3b919290"
+            ]
+        ]
+    },
+    {
+        "id": "b841534c3b919290",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Preparar Listagem/Pesquisa",
+        "func": "const q = msg.req.query || {};\nconst search = String(q.search || q.pesquisa || \"\").trim();\nconst status = String(q.status || \"\").trim().toUpperCase();\nconst page = Math.max(parseInt(q.page, 10) || 1, 1);\nconst limit = Math.min(Math.max(parseInt(q.limit, 10) || 20, 1), 100);\nconst offset = (page - 1) * limit;\n\nconst statusPermitidos = [\n    \"\",\n    \"PROGRAMADA\",\n    \"PROXIMA\",\n    \"VENCE_HOJE\",\n    \"ATRASADA\",\n    \"INATIVA\"\n];\n\nif (!statusPermitidos.includes(status)) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"Status inválido.\",\n        status_permitidos: statusPermitidos.filter(Boolean)\n    };\n    return [null, msg];\n}\n\nmsg._pagination = { page, limit };\nmsg.query = `\nWITH filtradas AS (\n    SELECT *\n    FROM vw_cartoes_manutencao\n    WHERE (\n        $1 = ''\n        OR numero_serial ILIKE '%' || $1 || '%'\n        OR modelo ILIKE '%' || $1 || '%'\n        OR serial_modelo ILIKE '%' || $1 || '%'\n        OR equipamento ILIKE '%' || $1 || '%'\n        OR linha ILIKE '%' || $1 || '%'\n        OR COALESCE(tecnico, '') ILIKE '%' || $1 || '%'\n    )\n    AND ($2 = '' OR status_mp = $2)\n)\nSELECT\n    filtradas.*,\n    (COUNT(*) OVER())::INTEGER AS total_registros\nFROM filtradas\nORDER BY data_proxima_mp ASC NULLS LAST, equipamento ASC\nLIMIT $3 OFFSET $4\n`;\nmsg.params = [search, status, limit, offset];\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 300,
+        "wires": [
+            [
+                "656a41b21e490400"
+            ],
+            [
+                "c278b7711b6355e5"
+            ]
+        ]
+    },
+    {
+        "id": "656a41b21e490400",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Listar/Pesquisar",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 700,
+        "y": 300,
+        "wires": [
+            [
+                "9af29f94a675e8c0"
+            ]
+        ]
+    },
+    {
+        "id": "9af29f94a675e8c0",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Listagem/Pesquisa",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nconst total = rows.length ? Number(rows[0].total_registros || 0) : 0;\nconst items = rows.map(({ total_registros, ...item }) => item);\nconst page = msg._pagination?.page || 1;\nconst limit = msg._pagination?.limit || 20;\n\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    page,\n    limit,\n    total,\n    total_pages: total === 0 ? 0 : Math.ceil(total / limit),\n    items\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 300,
+        "wires": [
+            [
+                "ad2725c546077361"
+            ]
+        ]
+    },
+    {
+        "id": "3917b9fa5139697c",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET MP por ID",
+        "url": "/api/manutencoes/:id",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 420,
+        "wires": [
+            [
+                "c958f819c39d5140"
+            ]
+        ]
+    },
+    {
+        "id": "c958f819c39d5140",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar ID e Consultar",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nmsg.query = `\nSELECT *\nFROM vw_cartoes_manutencao\nWHERE id = $1\n`;\nmsg.params = [id];\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 420,
+        "wires": [
+            [
+                "cf0780726f628e16"
+            ],
+            [
+                "629ca7449ab9d68c"
+            ]
+        ]
+    },
+    {
+        "id": "cf0780726f628e16",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Buscar ID",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 640,
+        "y": 420,
+        "wires": [
+            [
+                "32cdd400a3d1cd64"
+            ]
+        ]
+    },
+    {
+        "id": "32cdd400a3d1cd64",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta MP por ID",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (!rows.length) {\n    msg.statusCode = 404;\n    msg.payload = {\n        success: false,\n        message: \"MP não encontrada.\"\n    };\n    return msg;\n}\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    data: rows[0]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 420,
+        "wires": [
+            [
+                "47171e1dc6063ec3"
+            ]
+        ]
+    },
+    {
+        "id": "e41d275ff65a1eb2",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "POST Cadastrar MP",
+        "url": "/api/manutencoes",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 540,
+        "wires": [
+            [
+                "d01d5bfd11c0e9f1"
+            ]
+        ]
+    },
+    {
+        "id": "d01d5bfd11c0e9f1",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Cadastrar MP",
+        "func": "\nconst body = (msg.payload && typeof msg.payload === \"object\" && !Array.isArray(msg.payload))\n    ? msg.payload\n    : {};\n\nconst pick = (...keys) => {\n    for (const key of keys) {\n        if (Object.prototype.hasOwnProperty.call(body, key)) {\n            return body[key];\n        }\n    }\n    return undefined;\n};\n\nconst texto = (value) => value === undefined || value === null\n    ? \"\"\n    : String(value).trim();\n\nconst dados = {\n    linha: texto(pick(\"linha\")),\n    equipamento: texto(pick(\"equipamento\")),\n    tecnico: texto(pick(\"tecnico\")),\n    numero_serial: texto(pick(\"numero_serial\", \"numeroSerial\", \"serial\")),\n    modelo: texto(pick(\"modelo\")),\n    tipo_mp: texto(pick(\"tipo_mp\", \"tipoMp\")).toUpperCase(),\n    data_ultima_mp: texto(pick(\"data_ultima_mp\", \"dataUltimaMp\")) || null,\n    data_proxima_mp: texto(pick(\"data_proxima_mp\", \"dataProximaMp\")) || null,\n    observacoes: texto(pick(\"observacoes\", \"observacao\")) || null\n};\n\nconst erros = [];\nif (!dados.linha) erros.push(\"linha\");\nif (!dados.equipamento) erros.push(\"equipamento\");\nif (!dados.numero_serial) erros.push(\"numero_serial\");\nif (!dados.modelo) erros.push(\"modelo\");\nif (!dados.tipo_mp) erros.push(\"tipo_mp\");\nif (!dados.data_proxima_mp) erros.push(\"data_proxima_mp\");\n\nconst tiposPermitidos = [\"D\", \"S\", \"Q\", \"M\", \"TM\", \"A\"];\nif (dados.tipo_mp && !tiposPermitidos.includes(dados.tipo_mp)) {\n    erros.push(\"tipo_mp inválido\");\n}\n\nconst dataValida = (value) => {\n    if (value === null) return true;\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n    const [ano, mes, dia] = value.split(\"-\").map(Number);\n    const dt = new Date(Date.UTC(ano, mes - 1, dia));\n    return dt.getUTCFullYear() === ano\n        && dt.getUTCMonth() === mes - 1\n        && dt.getUTCDate() === dia;\n};\n\nif (!dataValida(dados.data_ultima_mp)) erros.push(\"data_ultima_mp inválida\");\nif (!dataValida(dados.data_proxima_mp)) erros.push(\"data_proxima_mp inválida\");\n\nif (\n    dados.data_ultima_mp &&\n    dados.data_proxima_mp &&\n    dados.data_proxima_mp < dados.data_ultima_mp\n) {\n    erros.push(\"data_proxima_mp deve ser igual ou posterior à data_ultima_mp\");\n}\n\nif (erros.length) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"Dados inválidos para a manutenção preventiva.\",\n        erros\n    };\n    return [null, msg];\n}\n\ndados.numero_serial = dados.numero_serial.toUpperCase();\ndados.modelo = dados.modelo.toUpperCase();\nmsg._dadosMp = dados;\n\nconst d = msg._dadosMp;\nmsg.query = `\nWITH inserida AS (\n    INSERT INTO manutencoes_preventivas (\n        linha,\n        equipamento,\n        tecnico,\n        numero_serial,\n        modelo,\n        tipo_mp,\n        data_ultima_mp,\n        data_proxima_mp,\n        observacoes\n    )\n    VALUES ($1, $2, NULLIF($3, ''), $4, $5, $6, $7::DATE, $8::DATE, $9)\n    RETURNING id\n)\nSELECT v.*\nFROM vw_cartoes_manutencao AS v\nINNER JOIN inserida AS i ON i.id = v.id\n`;\nmsg.params = [\n    d.linha,\n    d.equipamento,\n    d.tecnico,\n    d.numero_serial,\n    d.modelo,\n    d.tipo_mp,\n    d.data_ultima_mp,\n    d.data_proxima_mp,\n    d.observacoes\n];\nreturn [msg, null];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 540,
+        "wires": [
+            [
+                "6518dda08708e0d4"
+            ],
+            [
+                "5db0283304fd1211"
+            ]
+        ]
+    },
+    {
+        "id": "6518dda08708e0d4",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Cadastrar",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 650,
+        "y": 540,
+        "wires": [
+            [
+                "31888083a8d82efc"
+            ]
+        ]
+    },
+    {
+        "id": "31888083a8d82efc",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Cadastro",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nmsg.statusCode = 201;\nmsg.payload = {\n    success: true,\n    message: \"MP cadastrada com sucesso.\",\n    data: rows[0] || null\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 910,
+        "y": 540,
+        "wires": [
+            [
+                "1602a2f79cd6fe6d"
+            ]
+        ]
+    },
+    {
+        "id": "494b21c28e6fa853",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "PUT Atualizar MP",
+        "url": "/api/manutencoes/:id",
+        "method": "put",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 660,
+        "wires": [
+            [
+                "6e6ab8623b7c0ba8"
+            ]
+        ]
+    },
+    {
+        "id": "6e6ab8623b7c0ba8",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Atualizar MP",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nconst body = (msg.payload && typeof msg.payload === \"object\" && !Array.isArray(msg.payload))\n    ? msg.payload\n    : {};\n\nconst pick = (...keys) => {\n    for (const key of keys) {\n        if (Object.prototype.hasOwnProperty.call(body, key)) {\n            return body[key];\n        }\n    }\n    return undefined;\n};\n\nconst texto = (value) => value === undefined || value === null\n    ? \"\"\n    : String(value).trim();\n\nconst dados = {\n    linha: texto(pick(\"linha\")),\n    equipamento: texto(pick(\"equipamento\")),\n    tecnico: texto(pick(\"tecnico\")),\n    numero_serial: texto(pick(\"numero_serial\", \"numeroSerial\", \"serial\")),\n    modelo: texto(pick(\"modelo\")),\n    tipo_mp: texto(pick(\"tipo_mp\", \"tipoMp\")).toUpperCase(),\n    data_ultima_mp: texto(pick(\"data_ultima_mp\", \"dataUltimaMp\")) || null,\n    data_proxima_mp: texto(pick(\"data_proxima_mp\", \"dataProximaMp\")) || null,\n    observacoes: texto(pick(\"observacoes\", \"observacao\")) || null\n};\n\nconst erros = [];\nif (!dados.linha) erros.push(\"linha\");\nif (!dados.equipamento) erros.push(\"equipamento\");\nif (!dados.numero_serial) erros.push(\"numero_serial\");\nif (!dados.modelo) erros.push(\"modelo\");\nif (!dados.tipo_mp) erros.push(\"tipo_mp\");\nif (!dados.data_proxima_mp) erros.push(\"data_proxima_mp\");\n\nconst tiposPermitidos = [\"D\", \"S\", \"Q\", \"M\", \"TM\", \"A\"];\nif (dados.tipo_mp && !tiposPermitidos.includes(dados.tipo_mp)) {\n    erros.push(\"tipo_mp inválido\");\n}\n\nconst dataValida = (value) => {\n    if (value === null) return true;\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n    const [ano, mes, dia] = value.split(\"-\").map(Number);\n    const dt = new Date(Date.UTC(ano, mes - 1, dia));\n    return dt.getUTCFullYear() === ano\n        && dt.getUTCMonth() === mes - 1\n        && dt.getUTCDate() === dia;\n};\n\nif (!dataValida(dados.data_ultima_mp)) erros.push(\"data_ultima_mp inválida\");\nif (!dataValida(dados.data_proxima_mp)) erros.push(\"data_proxima_mp inválida\");\n\nif (\n    dados.data_ultima_mp &&\n    dados.data_proxima_mp &&\n    dados.data_proxima_mp < dados.data_ultima_mp\n) {\n    erros.push(\"data_proxima_mp deve ser igual ou posterior à data_ultima_mp\");\n}\n\nif (erros.length) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"Dados inválidos para a manutenção preventiva.\",\n        erros\n    };\n    return [null, msg];\n}\n\ndados.numero_serial = dados.numero_serial.toUpperCase();\ndados.modelo = dados.modelo.toUpperCase();\nmsg._dadosMp = dados;\n\nconst d = msg._dadosMp;\nmsg.query = `\nWITH atualizada AS (\n    UPDATE manutencoes_preventivas\n    SET\n        linha = $1,\n        equipamento = $2,\n        tecnico = NULLIF($3, ''),\n        numero_serial = $4,\n        modelo = $5,\n        tipo_mp = $6,\n        data_ultima_mp = $7::DATE,\n        data_proxima_mp = $8::DATE,\n        observacoes = $9\n    WHERE id = $10\n      AND excluido_em IS NULL\n    RETURNING id\n)\nSELECT v.*\nFROM vw_cartoes_manutencao AS v\nINNER JOIN atualizada AS a ON a.id = v.id\n`;\nmsg.params = [\n    d.linha,\n    d.equipamento,\n    d.tecnico,\n    d.numero_serial,\n    d.modelo,\n    d.tipo_mp,\n    d.data_ultima_mp,\n    d.data_proxima_mp,\n    d.observacoes,\n    id\n];\nreturn [msg, null];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 660,
+        "wires": [
+            [
+                "c092bafea95a773e"
+            ],
+            [
+                "b3fe1979db6793fb"
+            ]
+        ]
+    },
+    {
+        "id": "c092bafea95a773e",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Atualizar",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 640,
+        "y": 660,
+        "wires": [
+            [
+                "63bf95d8d5127125"
+            ]
+        ]
+    },
+    {
+        "id": "63bf95d8d5127125",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Atualização",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (!rows.length) {\n    msg.statusCode = 404;\n    msg.payload = {\n        success: false,\n        message: \"MP não encontrada ou já removida.\"\n    };\n    return msg;\n}\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    message: \"MP atualizada com sucesso.\",\n    data: rows[0]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 660,
+        "wires": [
+            [
+                "9e3a593d1a6112ac"
+            ]
+        ]
+    },
+    {
+        "id": "d7b08bd6e40cb8e0",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "DELETE Remover MP",
+        "url": "/api/manutencoes/:id",
+        "method": "delete",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 800,
+        "wires": [
+            [
+                "8f99d8b5069fc09d"
+            ]
+        ]
+    },
+    {
+        "id": "8f99d8b5069fc09d",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Remover MP",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nmsg.query = `\nUPDATE manutencoes_preventivas\nSET\n    ativo = FALSE,\n    excluido_em = NOW()\nWHERE id = $1\n  AND excluido_em IS NULL\nRETURNING\n    id,\n    numero_serial,\n    modelo,\n    ativo,\n    excluido_em\n`;\nmsg.params = [id];\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 800,
+        "wires": [
+            [
+                "be049a5956d7bf73"
+            ],
+            [
+                "195313bec19e19a9"
+            ]
+        ]
+    },
+    {
+        "id": "be049a5956d7bf73",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Remover",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 640,
+        "y": 800,
+        "wires": [
+            [
+                "5504b2eb105ab763"
+            ]
+        ]
+    },
+    {
+        "id": "5504b2eb105ab763",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Remoção",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (!rows.length) {\n    msg.statusCode = 404;\n    msg.payload = {\n        success: false,\n        message: \"MP não encontrada ou já removida.\"\n    };\n    return msg;\n}\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    message: \"MP removida com sucesso.\",\n    data: rows[0]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 890,
+        "y": 800,
+        "wires": [
+            [
+                "a4e252810af5da0f"
+            ]
+        ]
+    },
+    {
+        "id": "fcba2905359077c7",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "POST Reativar MP",
+        "url": "/api/manutencoes/:id/reativar",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 920,
+        "wires": [
+            [
+                "1c6b72eeae216d48"
+            ]
+        ]
+    },
+    {
+        "id": "1c6b72eeae216d48",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Reativar MP",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nmsg.query = `\nWITH reativada AS (\n    UPDATE manutencoes_preventivas\n    SET\n        ativo = TRUE,\n        excluido_em = NULL\n    WHERE id = $1\n      AND excluido_em IS NOT NULL\n    RETURNING id\n)\nSELECT v.*\nFROM vw_cartoes_manutencao AS v\nINNER JOIN reativada AS r ON r.id = v.id\n`;\nmsg.params = [id];\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 920,
+        "wires": [
+            [
+                "d68509cb89c1cb45"
+            ],
+            [
+                "04be5b90a835362f"
+            ]
+        ]
+    },
+    {
+        "id": "d68509cb89c1cb45",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Reativar",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 640,
+        "y": 920,
+        "wires": [
+            [
+                "40a900abd4d22541"
+            ]
+        ]
+    },
+    {
+        "id": "40a900abd4d22541",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Reativação",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (!rows.length) {\n    msg.statusCode = 404;\n    msg.payload = {\n        success: false,\n        message: \"MP não encontrada ou já está ativa.\"\n    };\n    return msg;\n}\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    message: \"MP reativada com sucesso.\",\n    data: rows[0]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 920,
+        "wires": [
+            [
+                "35a179cf714b94ff"
+            ]
+        ]
+    },
+    {
+        "id": "cf92779579079ef8",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "POST Concluir MP",
+        "url": "/api/manutencoes/:id/concluir",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 1040,
+        "wires": [
+            [
+                "88ff55fd6c6ab004"
+            ]
+        ]
+    },
+    {
+        "id": "88ff55fd6c6ab004",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Concluir MP",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nconst body = (msg.payload && typeof msg.payload === \"object\" && !Array.isArray(msg.payload))\n    ? msg.payload\n    : {};\n\nconst pick = (...keys) => {\n    for (const key of keys) {\n        if (Object.prototype.hasOwnProperty.call(body, key)) return body[key];\n    }\n    return undefined;\n};\n\nconst texto = (value) => value === undefined || value === null\n    ? \"\"\n    : String(value).trim();\n\nconst dataExecucao = texto(pick(\"data_execucao\", \"dataExecucao\")) || null;\nconst tecnicoExecutor = texto(pick(\"tecnico_executor\", \"tecnicoExecutor\", \"tecnico\"));\nconst servicoRealizado = texto(pick(\"servico_realizado\", \"servicoRealizado\")) || null;\nconst observacoes = texto(pick(\"observacoes\", \"observacao\")) || null;\n\nconst erros = [];\nif (!tecnicoExecutor) erros.push(\"tecnico_executor\");\n\nif (dataExecucao) {\n    const valido = /^\\d{4}-\\d{2}-\\d{2}$/.test(dataExecucao);\n    if (!valido) erros.push(\"data_execucao inválida\");\n}\n\nif (erros.length) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"Dados inválidos para concluir a MP.\",\n        erros\n    };\n    return [null, msg];\n}\n\nmsg.query = `\nWITH conclusao AS (\n    SELECT *\n    FROM concluir_manutencao_preventiva(\n        $1,\n        COALESCE($2::DATE, CURRENT_DATE),\n        $3,\n        $4,\n        $5\n    )\n)\nSELECT\n    v.*,\n    c.ultima_mp AS data_execucao_registrada,\n    c.proxima_mp AS proxima_mp_calculada\nFROM conclusao AS c\nINNER JOIN vw_cartoes_manutencao AS v\n    ON v.id = c.manutencao_id\n`;\nmsg.params = [\n    id,\n    dataExecucao,\n    tecnicoExecutor,\n    servicoRealizado,\n    observacoes\n];\nreturn [msg, null];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 1040,
+        "wires": [
+            [
+                "e4ba17d3132ddda0"
+            ],
+            [
+                "4abe099ec483aabb"
+            ]
+        ]
+    },
+    {
+        "id": "e4ba17d3132ddda0",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Concluir",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 630,
+        "y": 1040,
+        "wires": [
+            [
+                "a4eeac78ce6bfd4f"
+            ]
+        ]
+    },
+    {
+        "id": "a4eeac78ce6bfd4f",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Conclusão",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (!rows.length) {\n    msg.statusCode = 404;\n    msg.payload = {\n        success: false,\n        message: \"MP não encontrada ou está inativa.\"\n    };\n    return msg;\n}\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    message: \"Manutenção preventiva concluída com sucesso.\",\n    data: rows[0]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 890,
+        "y": 1040,
+        "wires": [
+            [
+                "c6def1f2e38f1cc2"
+            ]
+        ]
+    },
+    {
+        "id": "3917d3d6a502c8d2",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET Histórico MP",
+        "url": "/api/manutencoes/:id/historico",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 1160,
+        "wires": [
+            [
+                "5c0e61e5a0463096"
+            ]
+        ]
+    },
+    {
+        "id": "5c0e61e5a0463096",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Consultar Histórico",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nmsg.query = `\nSELECT\n    id,\n    manutencao_id,\n    data_execucao,\n    tecnico_executor,\n    tipo_mp,\n    data_proxima_mp_anterior,\n    nova_data_proxima_mp,\n    servico_realizado,\n    observacoes,\n    criado_em\nFROM historico_manutencoes\nWHERE manutencao_id = $1\nORDER BY data_execucao DESC, criado_em DESC\n`;\nmsg.params = [id];\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 1160,
+        "wires": [
+            [
+                "7a6de9bf48cea655"
+            ],
+            [
+                "521736a322361b90"
+            ]
+        ]
+    },
+    {
+        "id": "7a6de9bf48cea655",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Histórico",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 660,
+        "y": 1160,
+        "wires": [
+            [
+                "09a8268c25b28000"
+            ]
+        ]
+    },
+    {
+        "id": "09a8268c25b28000",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Histórico",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    manutencao_id: msg._manutencaoId,\n    total: rows.length,\n    items: rows\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 910,
+        "y": 1160,
+        "wires": [
+            [
+                "367cb0d1ed16697a"
+            ]
+        ]
+    },
+    {
+        "id": "cfa9a6e3574bcb32",
+        "type": "http in",
+        "z": "1427d0bd243882f0",
+        "name": "GET Auditoria MP",
+        "url": "/api/manutencoes/:id/auditoria",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 1280,
+        "wires": [
+            [
+                "596c2fc6e3e6b749"
+            ]
+        ]
+    },
+    {
+        "id": "596c2fc6e3e6b749",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Validar e Consultar Auditoria",
+        "func": "\nconst id = Number.parseInt(msg.req.params.id, 10);\nif (!Number.isInteger(id) || id <= 0) {\n    msg.statusCode = 400;\n    msg.headers = {\n        \"Content-Type\": \"application/json; charset=utf-8\",\n        \"Cache-Control\": \"no-store\"\n    };\n    msg.payload = {\n        success: false,\n        message: \"ID da manutenção inválido.\"\n    };\n    return [null, msg];\n}\nmsg._manutencaoId = id;\n\nmsg.query = `\nSELECT\n    id,\n    manutencao_id,\n    acao,\n    dados_anteriores,\n    dados_novos,\n    usuario_responsavel,\n    criado_em\nFROM auditoria_manutencoes\nWHERE manutencao_id = $1\nORDER BY criado_em DESC\n`;\nmsg.params = [id];\nreturn [msg, null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 1280,
+        "wires": [
+            [
+                "b3aa7afe79768440"
+            ],
+            [
+                "0dddd25e28bc0f28"
+            ]
+        ]
+    },
+    {
+        "id": "b3aa7afe79768440",
+        "type": "postgresql",
+        "z": "1427d0bd243882f0",
+        "name": "PostgreSQL - Auditoria",
+        "query": "",
+        "postgreSQLConfig": "d62a9f669102344f",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 660,
+        "y": 1280,
+        "wires": [
+            [
+                "53e9c63638e02aa0"
+            ]
+        ]
+    },
+    {
+        "id": "53e9c63638e02aa0",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Resposta Auditoria",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nmsg.statusCode = 200;\nmsg.payload = {\n    success: true,\n    manutencao_id: msg._manutencaoId,\n    total: rows.length,\n    items: rows\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 910,
+        "y": 1280,
+        "wires": [
+            [
+                "a74bd36888c8793f"
+            ]
+        ]
+    },
+    {
+        "id": "18e22f65fc6b346b",
+        "type": "catch",
+        "z": "1427d0bd243882f0",
+        "name": "Capturar erros do backend",
+        "scope": null,
+        "uncaught": false,
+        "x": 150,
+        "y": 1400,
+        "wires": [
+            [
+                "b6c17b362f6ac9ee"
+            ]
+        ]
+    },
+    {
+        "id": "b6c17b362f6ac9ee",
+        "type": "function",
+        "z": "1427d0bd243882f0",
+        "name": "Tratar erro PostgreSQL/API",
+        "func": "\nmsg.headers = Object.assign({}, msg.headers || {}, {\n    \"Content-Type\": \"application/json; charset=utf-8\",\n    \"Cache-Control\": \"no-store\"\n});\n\nconst error = msg.error || {};\nconst code = String(error.code || \"\");\nconst technicalMessage = String(error.message || \"Erro interno desconhecido.\");\nconst lower = technicalMessage.toLowerCase();\n\nlet statusCode = 500;\nlet message = \"Erro interno ao processar a solicitação.\";\n\nif (\n    code === \"23505\" ||\n    lower.includes(\"duplicate key\") ||\n    lower.includes(\"uq_mp_serial_modelo\")\n) {\n    statusCode = 409;\n    message = \"Já existe uma MP ativa com o mesmo número de serial e modelo.\";\n} else if (\n    code === \"23514\" ||\n    lower.includes(\"check constraint\") ||\n    lower.includes(\"ck_datas_manutencao\")\n) {\n    statusCode = 400;\n    message = \"Os dados não atendem às regras do banco. Verifique o tipo e as datas da MP.\";\n} else if (\n    code === \"22P02\" ||\n    code === \"22007\" ||\n    lower.includes(\"invalid input syntax\") ||\n    lower.includes(\"date/time field value out of range\")\n) {\n    statusCode = 400;\n    message = \"Um dos valores enviados possui formato inválido.\";\n} else if (\n    lower.includes(\"não encontrada\") ||\n    lower.includes(\"nao encontrada\") ||\n    lower.includes(\"está inativa\") ||\n    lower.includes(\"esta inativa\")\n) {\n    statusCode = 404;\n    message = \"MP não encontrada ou está inativa.\";\n} else if (\n    code === \"23503\" ||\n    lower.includes(\"foreign key\")\n) {\n    statusCode = 409;\n    message = \"A operação não pode ser concluída porque existem registros relacionados.\";\n}\n\nmsg.statusCode = statusCode;\nmsg.payload = {\n    success: false,\n    message,\n    error_code: code || null\n};\n\n// Registra o detalhe apenas no log do Node-RED, sem gerar outro erro.\nnode.warn({\n    rota: msg.req?.originalUrl || msg.req?.url || null,\n    codigo: code || null,\n    detalhe: technicalMessage\n});\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 1400,
+        "wires": [
+            [
+                "b898528171aae787"
+            ]
+        ]
+    },
+    {
+        "id": "4387ac167c55f682",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1100,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "5860399c0631febb",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1210,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "ad2725c546077361",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1270,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "47171e1dc6063ec3",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1180,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "1602a2f79cd6fe6d",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1180,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "9e3a593d1a6112ac",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1180,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "a4e252810af5da0f",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1180,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "35a179cf714b94ff",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1170,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "c6def1f2e38f1cc2",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1170,
+        "y": 1040,
+        "wires": []
+    },
+    {
+        "id": "367cb0d1ed16697a",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1180,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "a74bd36888c8793f",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 1180,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "b898528171aae787",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 700,
+        "y": 1400,
+        "wires": []
+    },
+    {
+        "id": "629ca7449ab9d68c",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "c278b7711b6355e5",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 580,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "5db0283304fd1211",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "b3fe1979db6793fb",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "195313bec19e19a9",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "04be5b90a835362f",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "4abe099ec483aabb",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "521736a322361b90",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 1220,
+        "wires": []
+    },
+    {
+        "id": "0dddd25e28bc0f28",
+        "type": "http response",
+        "z": "1427d0bd243882f0",
+        "name": "RESPOSTA HTTP API",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 1340,
+        "wires": []
+    },
+    {
+        "id": "d62a9f669102344f",
+        "type": "postgreSQLConfig",
+        "name": "emotors_controle_de_manutencao",
+        "host": "127.0.0.1",
+        "hostFieldType": "str",
+        "port": 5432,
+        "portFieldType": "num",
+        "database": "emotors_controle_de_manutencao",
+        "databaseFieldType": "str",
+        "ssl": "false",
+        "sslFieldType": "bool",
+        "applicationName": "",
+        "applicationNameType": "str",
+        "max": 10,
+        "maxFieldType": "num",
+        "idle": 1000,
+        "idleFieldType": "num",
+        "connectionTimeout": 10000,
+        "connectionTimeoutFieldType": "num",
+        "userFieldType": "str",
+        "passwordFieldType": "str"
+    },
+    {
+        "id": "ddecf3f77ab20c37",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-postgresql": "0.16.2"
+        }
+    }
+]
