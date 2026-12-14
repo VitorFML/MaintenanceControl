@@ -6,6 +6,14 @@ Flow do Node-RED que roda o backend com as rotas CRUD da aplicação de controle
 
 Node-RED → Menu ☰ → Import → `controle-manutencao.json`
 
+## Pré-requisitos
+- Node-RED instalado
+- Pacote `node-red-contrib-postgresql` (Menu ☰ → Manage palette → Install)
+
+## Depois de importar
+Abra o nó de configuração `emotors_controle_de_manutencao` (qualquer nó PostgreSQL → ícone de lápis)
+e preencha usuário e senha do seu PostgreSQL. Depois clique em Deploy.
+
 ## Rotas
 
 | Método | Rota | Descrição |
@@ -22,11 +30,3 @@ Node-RED → Menu ☰ → Import → `controle-manutencao.json`
 | POST | /api/manutencoes/:id/concluir | Registra a execução e calcula a data da próxima manutenção |
 | GET | /api/manutencoes/:id/historico | Histórico de execuções da MP |
 | GET | /api/manutencoes/:id/auditoria | Registro de alterações da MP (antes/depois) |
-
-## Pré-requisitos
-- Node-RED instalado
-- Pacote `node-red-contrib-postgresql` (Menu ☰ → Manage palette → Install)
-
-## Depois de importar
-Abra o nó de configuração `emotors_controle_de_manutencao` (qualquer nó PostgreSQL → ícone de lápis)
-e preencha usuário e senha do seu PostgreSQL. Depois clique em Deploy.
