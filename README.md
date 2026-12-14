@@ -23,3 +23,20 @@ de equipamentos das linhas de produção.
 1. Crie o banco: siga `database/README.md`
 2. Importe o backend: siga `node-red/README.md`
 3. Frontend: (a ajustar)
+
+## Telas
+
+### Lista de manutenções
+Pesquisa por serial, modelo ou equipamento, com status calculado (próxima, atrasada, vence hoje).
+
+![Lista de manutenções preventivas](docs/lista_mp.png)
+
+### Cartão de manutenção
+Cartão no formato da etiqueta física do equipamento, com última e próxima MP em semanas (WK).
+
+![Cartão de manutenção](docs/cartao_manutencao.png)
+
+### Histórico de execuções
+Registro de cada execução: técnico, serviço realizado, observações e a nova data calculada.
+
+![Histórico de manutenção](docs/historico.png)
