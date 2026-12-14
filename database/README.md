@@ -6,15 +6,15 @@ Estrutura do banco de dados
 
 1. Crie um banco vazio:
 
-       createdb controle_manutencao
+       createdb emotors_controle_de_manutencao
 
 2. Crie a estrutura:
 
-       psql -d controle_manutencao -f schema.sql
+       psql -d emotors_controle_de_manutencao -f schema.sql
 
 3. Carregue dados de exemplo:
 
-       psql -d controle_manutencao -f seed.sql
+       psql -d emotors_controle_de_manutencao -f seed.sql
 
 ## Estrutura
 
